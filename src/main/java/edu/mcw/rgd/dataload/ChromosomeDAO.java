@@ -143,10 +143,21 @@ public class ChromosomeDAO {
     }
 
 
-    public int deleteChromosomesNotInSet(int mapKey, java.util.Set<String> validChromosomes) throws Exception {
+    /**
+     * delete chromosomes for given map that are not in the set of valid chromosomes
+     * @param mapKey map key
+     * @param validChromosomes chromosomes (and scaffolds) to keep
+     * @param includeScaffolds if false, scaffolds (chromosome names starting with 'NW_') are never deleted
+     * @return count of deleted chromosomes
+     * @throws Exception
+     */
+    public int deleteChromosomesNotInSet(int mapKey, java.util.Set<String> validChromosomes, boolean includeScaffolds) throws Exception {
         List<Chromosome> allChromosomes = mapDAO.getChromosomes(mapKey);
         int deleted = 0;
         for( Chromosome c: allChromosomes ) {
+            if( !includeScaffolds && c.getChromosome().startsWith("NW_") ) {
+                continue;
+            }
             if( !validChromosomes.contains(c.getChromosome()) ) {
                 String sql = "DELETE FROM chromosomes WHERE map_key=? AND chromosome=?";
                 mapDAO.update(sql, mapKey, c.getChromosome());

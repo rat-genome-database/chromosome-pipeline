@@ -1,3 +1,7 @@
+Dec 07, 2026
+  chromosome sizes: nothing is deleted when the assembly report yields no data; scaffolds are deleted only by runs with --load_scaffolds
+  README: documented loading logic; updated dependencies
+
 Oct 26, 2026
   migrated to postgres; updated dependencies
 

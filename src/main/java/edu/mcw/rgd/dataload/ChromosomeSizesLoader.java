@@ -54,6 +54,13 @@ public class ChromosomeSizesLoader {
         }
 
         Map<String,ChrInfo> chrAccIds = getChromosomeAccIds(assemblyId, assemblyDirName, loadScaffolds);
+
+        // safety check: an empty or unparseable assembly report must not wipe out chromosomes stored in the database
+        if( chrAccIds.isEmpty() ) {
+            log.warn("  no chromosomes or scaffolds found in the assembly report for mapKey="+mapKey+"; nothing loaded or deleted");
+            return;
+        }
+
         int chrCount = 0;
         int scaffoldCount = 0;
         for( Map.Entry<String,ChrInfo> entry: chrAccIds.entrySet() ) {
@@ -78,8 +85,9 @@ public class ChromosomeSizesLoader {
             // parse it and read
             dao.updateChromosome(c);
         }
-        // delete chromosomes from database that are not in the valid set
-        int deleted = dao.deleteChromosomesNotInSet(mapKey, chrAccIds.keySet());
+        // delete chromosomes from database that are not in the valid set;
+        // scaffolds are deleted only when they were loaded in this run, otherwise they are left untouched
+        int deleted = dao.deleteChromosomesNotInSet(mapKey, chrAccIds.keySet(), loadScaffolds);
         if( deleted!=0 ) {
             log.info("obsolete chromosomes deleted from database: " + deleted);
         }
